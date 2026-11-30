@@ -2798,16 +2798,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "spatie-mailcoach-mailer"
+name = "spatie-laravel-mailcoach-mailer"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "laravel-rust",
  "serde",
  "serde_json",
+ "spatie-laravel-package-tools",
  "thiserror",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "spatie-laravel-package-tools"
+version = "0.1.0"
+source = "git+https://github.com/spatie/laravel-package-tools-rust?rev=f5a00d0986f79b9270a9269739f67baa942b23e1#f5a00d0986f79b9270a9269739f67baa942b23e1"
+dependencies = [
+ "laravel-rust",
 ]
 
 [[package]]
