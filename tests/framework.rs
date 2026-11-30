@@ -18,7 +18,9 @@ fn application() -> Application {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .replace_env(Env::from_iter([
             ("MAILCOACH_DOMAIN", "mailcoach.example.test"),
-            ("MAILCOACH_API_TOKEN", "environment-token"),
+            ("MAILCOACH_TOKEN", "environment-token"),
+            ("MAILCOACH_API_TOKEN", "sdk-only-token"),
+            ("MAILCOACH_API_ENDPOINT", "http://127.0.0.1:9/sdk-api"),
             ("MAILCOACH_API_BASE_URL", "http://127.0.0.1:9/prefix/"),
             ("MAILCOACH_TIMEOUT", "3"),
         ]))
@@ -38,7 +40,7 @@ fn application() -> Application {
 }
 
 #[laravel::test(app = application)]
-async fn provider_reads_environment_without_selecting_a_default() {
+async fn provider_uses_mailer_environment_not_sdk_credentials_without_selecting_a_default() {
     assert_eq!(laravel::config().mail.default, "log");
     let http = client::fake().prevent_stray_requests().with(
         "http://127.0.0.1:9/prefix/api/transactional-mails/send",
@@ -57,7 +59,7 @@ async fn provider_reads_environment_without_selecting_a_default() {
 async fn application_config_overrides_provider_defaults() {
     let app = Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .replace_env(Env::from_iter([("MAILCOACH_API_TOKEN", "wrong-token")]))
+        .replace_env(Env::from_iter([("MAILCOACH_TOKEN", "wrong-token")]))
         .with_providers(|providers| {
             providers.add(service_provider());
         })
@@ -217,16 +219,23 @@ async fn test_command_uses_default_mailer_and_fails_on_api_rejection(app: Applic
 async fn env_timeout_and_missing_credentials_fail_before_http_submission() {
     for (vars, expected) in [
         (
-            vec![("MAILCOACH_DOMAIN", "example.test")],
+            vec![
+                ("MAILCOACH_DOMAIN", "example.test"),
+                ("MAILCOACH_API_TOKEN", "sdk-only-token"),
+                ("MAILCOACH_API_ENDPOINT", "http://127.0.0.1:9/sdk-api"),
+            ],
             "nonempty API token",
         ),
         (
-            vec![("MAILCOACH_API_TOKEN", "local-token")],
+            vec![
+                ("MAILCOACH_TOKEN", "local-token"),
+                ("MAILCOACH_API_ENDPOINT", "http://127.0.0.1:9/sdk-api"),
+            ],
             "needs a domain",
         ),
         (
             vec![
-                ("MAILCOACH_API_TOKEN", "local-token"),
+                ("MAILCOACH_TOKEN", "local-token"),
                 ("MAILCOACH_DOMAIN", "example.test"),
                 ("MAILCOACH_TIMEOUT", "0"),
             ],
