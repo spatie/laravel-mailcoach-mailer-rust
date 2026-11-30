@@ -23,12 +23,12 @@ impl Mailcoach {
         }
     }
 
-    /// Read `MAILCOACH_DOMAIN`, `MAILCOACH_API_TOKEN`, `MAILCOACH_API_BASE_URL`
+    /// Read `MAILCOACH_DOMAIN`, `MAILCOACH_TOKEN`, `MAILCOACH_API_BASE_URL`
     /// and `MAILCOACH_TIMEOUT` (seconds) through the framework environment.
     pub fn from_env(env: &Env) -> Self {
         Self {
             domain: env.get("MAILCOACH_DOMAIN").unwrap_or_default(),
-            token: env.get("MAILCOACH_API_TOKEN").unwrap_or_default(),
+            token: env.get("MAILCOACH_TOKEN").unwrap_or_default(),
             api_base_url: env.get("MAILCOACH_API_BASE_URL"),
             timeout: Duration::from_secs(env.get("MAILCOACH_TIMEOUT").unwrap_or(10)),
         }

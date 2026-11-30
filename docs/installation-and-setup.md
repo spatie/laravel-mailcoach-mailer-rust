@@ -32,9 +32,11 @@ The provider uses `spatie-laravel-package-tools`, pinned to a reviewed Git revis
 Environment defaults are read through the framework's `Env`:
 
 - `MAILCOACH_DOMAIN`: installation hostname.
-- `MAILCOACH_API_TOKEN`: API bearer token.
+- `MAILCOACH_TOKEN`: transactional mail bearer token.
 - `MAILCOACH_API_BASE_URL`: optional HTTP(S) override.
 - `MAILCOACH_TIMEOUT`: request timeout in seconds, default 10.
+
+`MAILCOACH_API_TOKEN` and `MAILCOACH_API_ENDPOINT` belong to the Mailcoach SDK and are never read by this mailer. A missing `MAILCOACH_TOKEN` fails delivery configuration even when an SDK token is present. Keep the mailer's credentials separate from SDK credentials when using both packages in one application.
 
 The provider stores these in the typed `Mailcoach` config section. Application config can replace it with `config.set(Mailcoach::new(domain, token))` before adding a named mailer. Alternatively, pass settings directly to `config.mail.add_mailer` for independent credentials and endpoints. `Mailcoach::from_env(env)` is available when configuring a mailer without the provider. Low-level `register(app.mail())` still registers just the driver, not config defaults or the command.
 

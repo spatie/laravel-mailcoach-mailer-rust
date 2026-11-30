@@ -38,7 +38,7 @@ let app = Application::configure()
     .create();
 ```
 
-The provider reads `MAILCOACH_DOMAIN`, `MAILCOACH_API_TOKEN`, optional `MAILCOACH_API_BASE_URL`, and `MAILCOACH_TIMEOUT` (seconds, default 10). Application configuration runs after provider defaults. Use `config.set(Mailcoach::new(domain, token))` to replace the typed section, or supply independent settings to each named mailer. Installing the provider alone does not choose a default or create a named mailer.
+The provider reads `MAILCOACH_DOMAIN`, `MAILCOACH_TOKEN`, optional `MAILCOACH_API_BASE_URL`, and `MAILCOACH_TIMEOUT` (seconds, default 10). It never reads the SDK's `MAILCOACH_API_TOKEN` or `MAILCOACH_API_ENDPOINT`. Application configuration runs after provider defaults. Use `config.set(Mailcoach::new(domain, token))` to replace the typed section, or supply independent settings to each named mailer. Installing the provider alone does not choose a default or create a named mailer.
 
 Send using the framework's ordinary mail API inside a request or application scope:
 
