@@ -11,7 +11,7 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-targets --all-features
 cargo test --locked --doc --all-features
 cargo doc --locked --no-deps --all-features
-cargo package --locked
+cargo package --locked --allow-dirty
 ```
 
 Set `RUSTDOCFLAGS` to `-D warnings` when running the documentation commands. In POSIX shells, prefix each command with `RUSTDOCFLAGS='-D warnings'`. In PowerShell, first run `$env:RUSTDOCFLAGS = '-D warnings'`.
@@ -21,9 +21,9 @@ README.md and all Markdown pages in docs/ participate in rustdoc tests. Setup li
 Check the minimum supported Rust version:
 
 ```sh
-rustup toolchain install 1.89.0 --profile minimal
-cargo +1.89.0 test --locked --all-targets --all-features
-cargo +1.89.0 test --locked --doc --all-features
+rustup toolchain install 1.99.0 --profile minimal
+cargo +1.99.0 test --locked --all-targets --all-features
+cargo +1.99.0 test --locked --doc --all-features
 ```
 
 Check security advisories:
@@ -34,3 +34,5 @@ cargo audit
 ```
 
 CI runs stable checks on Linux, macOS and Windows, and the MSRV and audit checks on Linux. An audit requires access to the RustSec advisory database.
+
+The integration tests boot the real framework and send to an ephemeral loopback TCP server. They assert the HTTP method, path prefix, authentication, JSON body, recipient separation, attachments and supported metadata. Error tests cover acceptance, rejection, rate limits, outages, connection failures and timeouts. Queue coverage uses the sync connection, not a durable worker. No test requires Mailcoach credentials or sends real mail.

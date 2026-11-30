@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Send transactional email using Mailcoach"
+githubUrl: https://github.com/spatie/laravel-mailcoach-mailer-rust
 branch: main
 ---
