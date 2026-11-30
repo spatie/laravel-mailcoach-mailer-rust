@@ -17,7 +17,7 @@ Requires Rust 1.99 or newer. Use a path dependency from a neighboring applicatio
 
 ```toml
 [dependencies]
-spatie-mailcoach-mailer = { path = "../laravel-mailcoach-mailer-rust" }
+spatie-laravel-mailcoach-mailer = { path = "../laravel-mailcoach-mailer-rust" }
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
 ```
 
@@ -25,20 +25,20 @@ laravel = { package = "laravel-rust", version = "=0.1.0", default-features = fal
 
 ```rust
 use laravel::Application;
-use spatie_mailcoach_mailer::{Mailcoach, register};
+use spatie_mailcoach_mailer::{Mailcoach, service_provider};
 
 let app = Application::configure()
-    .with_config(|config, env| {
-        config.mail.add_mailer("mailcoach", Mailcoach::new(
-            env.get::<String>("MAILCOACH_DOMAIN").unwrap_or_default(),
-            env.get::<String>("MAILCOACH_TOKEN").unwrap_or_default(),
-        ));
+    .with_providers(|providers| { providers.add(service_provider()); })
+    .with_config(|config, _| {
+        let settings = config.section::<Mailcoach>().clone();
+        config.mail.add_mailer("mailcoach", settings);
         // Choose this default only if Mailcoach should send the application's mail.
         config.mail.default = "mailcoach".into();
     })
-    .with_services(|app| register(app.mail()))
     .create();
 ```
+
+The provider reads `MAILCOACH_DOMAIN`, `MAILCOACH_API_TOKEN`, optional `MAILCOACH_API_BASE_URL`, and `MAILCOACH_TIMEOUT` (seconds, default 10). Application configuration runs after provider defaults. Use `config.set(Mailcoach::new(domain, token))` to replace the typed section, or supply independent settings to each named mailer. Installing the provider alone does not choose a default or create a named mailer.
 
 Send using the framework's ordinary mail API inside a request or application scope:
 
@@ -61,6 +61,10 @@ Only HTTP 200 and 204 count as acceptance. API failures retain status and respon
 Custom message headers and tags are rejected rather than silently discarded. The endpoint has no corresponding payload fields. Use `Options` for supported Mailcoach metadata; generic tracking headers are not implemented. The transport does not retry requests itself or promise idempotent delivery after an ambiguous timeout.
 
 See the [usage guide](https://github.com/spatie/laravel-mailcoach-mailer-rust/blob/main/docs/usage.md).
+
+## Send a test email
+
+The provider registers `mailcoach-mailer:send-test`. Run it through your application's console with `--mailer mailcoach --to reader@example.test`. The mailer defaults to `mail.default`; `--from` overrides the sender. Without `--to`, the command prompts for a recipient, defaulting to the configured sender. It rejects mailers that don't use the Mailcoach driver and reports delivery errors without claiming success.
 
 ## Testing
 

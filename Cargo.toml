@@ -1,5 +1,5 @@
 [package]
-name = "spatie-mailcoach-mailer"
+name = "spatie-laravel-mailcoach-mailer"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
@@ -13,8 +13,12 @@ keywords = ["spatie"]
 categories = ["email"]
 include = ["/src/", "/tests/*.rs", "/build.rs", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/Cargo.lock"]
 
+[lib]
+name = "spatie_mailcoach_mailer"
+
 [dependencies]
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
+spatie-laravel-package-tools = { git = "https://github.com/spatie/laravel-package-tools-rust", rev = "f5a00d0986f79b9270a9269739f67baa942b23e1" }
 base64 = "0.22"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

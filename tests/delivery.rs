@@ -9,7 +9,7 @@ use laravel::{
 };
 use serde_json::{Value, json};
 use spatie_mailcoach_mailer::{
-    ConfigError, DeliveryError, Mailcoach, MailcoachTransport, Options, register,
+    ConfigError, DeliveryError, Mailcoach, MailcoachTransport, Options, service_provider,
 };
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -69,7 +69,9 @@ fn app(settings: Mailcoach) -> Application {
             config.mail.from = ("sender@example.test", "Blog Sender").into();
             config.mail.add_mailer("mailcoach", settings.clone());
         })
-        .with_services(|app| register(app.mail()))
+        .with_providers(|providers| {
+            providers.add(service_provider());
+        })
         .create()
 }
 
@@ -80,7 +82,7 @@ async fn captured(task: JoinHandle<(String, Value)>) -> (String, Value) {
         .unwrap()
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn framework_send_delivers_the_exact_transactional_http_payload() {
     let (base, request) = server(204, "").await;
     let app = app(Mailcoach::new("unused.example.test", "local-test-token").api_base_url(base));
@@ -157,7 +159,7 @@ async fn framework_send_delivers_the_exact_transactional_http_payload() {
     );
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn framework_send_uses_default_sender_and_preserves_text_only_mail() {
     let (base, request) = server(200, "not a JSON response").await;
     let app = app(Mailcoach::new("", "local-token").api_base_url(base));
@@ -179,7 +181,7 @@ async fn framework_send_uses_default_sender_and_preserves_text_only_mail() {
     );
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn framework_queue_on_sync_connection_delivers_serialized_options() {
     let (base, request) = server(204, "").await;
     let app = app(Mailcoach::new("", "queue-token").api_base_url(base));
@@ -202,7 +204,7 @@ async fn framework_queue_on_sync_connection_delivers_serialized_options() {
     assert!(payload.get("fake").is_none());
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn named_mailers_keep_separate_credentials_and_send_a_native_mailable() {
     struct LinkApproved {
         title: String,
@@ -228,7 +230,9 @@ async fn named_mailers_keep_separate_credentials_and_send_a_native_mailable() {
                 Mailcoach::new("", "second-token").api_base_url(second.clone()),
             );
         })
-        .with_services(|app| register(app.mail()))
+        .with_providers(|providers| {
+            providers.add(service_provider());
+        })
         .create();
     assert_eq!(app.config().mail.default, "log");
     app.scope(async || {
@@ -250,33 +254,60 @@ async fn named_mailers_keep_separate_credentials_and_send_a_native_mailable() {
     assert_eq!(second_body["subject"], "Approved: second");
 }
 
-#[tokio::test]
-async fn default_https_domain_and_empty_override_send_saved_mail_without_a_body() {
-    // Only URL construction is faked; delivery protocol is exercised by the TCP tests.
-    let app = app(Mailcoach::new("domain.mailcoach.test", "domain-token").api_base_url(""));
-    app.scope(async || {
-        let http = client::fake().prevent_stray_requests().with(
+#[laravel::test]
+async fn base_url_options_preserve_saved_mail_and_replacements() {
+    // Dataset from the PHP transport tests; actual HTTP is exercised above.
+    for (override_url, expected) in [
+        (
+            None,
             "https://domain.mailcoach.test/api/transactional-mails/send",
-            client::response().status(204),
-        );
-        mail::to("reader@example.test")
-            .send(Message::new().with(Options {
-                mail_name: Some("saved-approval".into()),
-                ..Options::default()
-            }))
-            .await
-            .unwrap();
-        http.assert_sent_count(1).assert_sent(|request| {
-            let body: Value = request.json().unwrap();
-            body["mail_name"] == "saved-approval"
-                && body["html"].is_null()
-                && body["text"].is_null()
-        });
-    })
-    .await;
+        ),
+        (
+            Some(""),
+            "https://domain.mailcoach.test/api/transactional-mails/send",
+        ),
+        (
+            Some("http://127.0.0.1:8080"),
+            "http://127.0.0.1:8080/api/transactional-mails/send",
+        ),
+        (
+            Some("http://127.0.0.1:8080/"),
+            "http://127.0.0.1:8080/api/transactional-mails/send",
+        ),
+        (
+            Some("https://internal.example.test:8443/mailcoach/"),
+            "https://internal.example.test:8443/mailcoach/api/transactional-mails/send",
+        ),
+    ] {
+        let mut settings = Mailcoach::new("domain.mailcoach.test", "domain-token");
+        if let Some(url) = override_url {
+            settings = settings.api_base_url(url);
+        }
+        let app = app(settings);
+        app.scope(async || {
+            let http = client::fake().prevent_stray_requests().with(expected, client::response().status(204));
+            mail::to("reader@example.test")
+                .send(Message::new().with(Options {
+                    mail_name: Some("saved-approval".into()),
+                    replacements: BTreeMap::from([
+                        ("first_name".into(), json!("John")),
+                        ("last_name".into(), json!("Doe")),
+                        ("array".into(), json!(["foo", "bar"])),
+                        ("optional".into(), Value::Null),
+                    ]),
+                    ..Options::default()
+                })).await.unwrap();
+            http.assert_sent_count(1).assert_sent(|request| {
+                let body: Value = request.json().unwrap();
+                body["mail_name"] == "saved-approval"
+                    && body["html"].is_null() && body["text"].is_null()
+                    && body["replacements"] == json!({"first_name": "John", "last_name": "Doe", "array": ["foo", "bar"], "optional": null})
+            });
+        }).await;
+    }
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn framework_reports_missing_local_attachments_before_api_submission() {
     let app = app(Mailcoach::new("", "local-token").api_base_url("http://127.0.0.1:1"));
     app.scope(async || {
@@ -298,7 +329,7 @@ async fn framework_reports_missing_local_attachments_before_api_submission() {
     .await;
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn url_attachments_count_toward_the_combined_size_limit() {
     let app = app(Mailcoach::new("mailcoach.test", "local-token"));
     for (first_mib, accepted) in [(12, true), (13, false)] {
@@ -347,7 +378,7 @@ async fn url_attachments_count_toward_the_combined_size_limit() {
     }
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn api_errors_preserve_response_body_status_and_queue_retry_classification() {
     for (status, permanent) in [
         (201, false),
@@ -390,7 +421,7 @@ async fn api_errors_preserve_response_body_status_and_queue_retry_classification
     }
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn unsupported_headers_and_tags_fail_instead_of_being_silently_lost() {
     let app = app(Mailcoach::new("", "local-token").api_base_url("http://127.0.0.1:1"));
     for message in [
@@ -415,7 +446,7 @@ async fn unsupported_headers_and_tags_fail_instead_of_being_silently_lost() {
     }
 }
 
-#[tokio::test]
+#[laravel::test]
 async fn connection_failures_and_timeouts_are_reported_without_retrying_inline() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());

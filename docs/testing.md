@@ -11,8 +11,9 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-targets --all-features
 cargo test --locked --doc --all-features
 cargo doc --locked --no-deps --all-features
-cargo package --locked --allow-dirty
 ```
+
+This private crate has a private Git-only dependency and `publish = false`. Cargo's registry packaging check cannot resolve that dependency; registry packaging and publication are not part of CI.
 
 Set `RUSTDOCFLAGS` to `-D warnings` when running the documentation commands. In POSIX shells, prefix each command with `RUSTDOCFLAGS='-D warnings'`. In PowerShell, first run `$env:RUSTDOCFLAGS = '-D warnings'`.
 
@@ -36,3 +37,5 @@ cargo audit
 CI runs stable checks on Linux, macOS and Windows, and the MSRV and audit checks on Linux. An audit requires access to the RustSec advisory database.
 
 The integration tests boot the real framework and send to an ephemeral loopback TCP server. They assert the HTTP method, path prefix, authentication, JSON body, recipient separation, attachments and supported metadata. Error tests cover acceptance, rejection, rate limits, outages, connection failures and timeouts. Queue coverage uses the sync connection, not a durable worker. No test requires Mailcoach credentials or sends real mail.
+
+Tests use `#[laravel::test]`, native HTTP fakes with stray requests forbidden, `mail::fake()` and console test requests. They cover provider environment defaults, application overrides, test-mail command prompts and failures, saved-mail notifications, and custom mailables retaining queue connection and queue choices.

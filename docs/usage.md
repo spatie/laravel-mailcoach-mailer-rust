@@ -46,6 +46,25 @@ The saved mail supplies its own content when no HTML or text is set. Generic mes
 
 Set `fake: true` to ask Mailcoach to record a fake send. That still makes an HTTP request to the configured Mailcoach server. Local package tests instead use loopback HTTP servers and never contact a real mail provider.
 
+## Notifications and custom mailables
+
+Return a native `Message` or your own `Mailable` from a notification's `mail` method. Attach `Options` in the same way as an ordinary email. Saved emails need no placeholder subject or body. There is no separate notification-message type to configure.
+
+```rust
+use laravel::mail::{Mailable, Message};
+use spatie_mailcoach_mailer::Options;
+
+struct Welcome;
+impl Mailable for Welcome {
+    fn build(&self) -> laravel::Result<Message> {
+        Ok(Message::new().with(Options {
+            mail_name: Some("welcome".into()),
+            ..Options::default()
+        }))
+    }
+}
+```
+
 ## Attachments
 
 Use native `Attachment` constructors for bytes, paths, storage, or URLs. The framework reads local and storage files before delivery; this transport downloads URL attachments and base64-encodes their bytes. Files retain their names and content types. Use `Message::embed("logo", attachment)` with `cid:logo` in HTML for inline images. The combined attachment limit is 25 MiB, including URL downloads. Failures reading or downloading files propagate before submitting the email.
@@ -54,6 +73,18 @@ Use native `Attachment` constructors for bytes, paths, storage, or URLs. The fra
 
 `mail::to(recipient).queue(message).await?` uses the framework's configured queue connection. Register this package in worker applications too. The local tests exercise queue dispatch, encrypted message serialization and delivery on the framework's sync connection. They do not prove database/Redis persistence, worker restart, managed queue support or retries on a production worker.
 
+The application owns its mailables and queue placement. Set `MAIL_QUEUE_CONNECTION` and `MAIL_QUEUE`, or override them on each dispatch with `.queue(message).on_connection("redis").on_queue("transactional").await?`. No package model or job type needs replacing. The native mail fake records your custom mailable and its connection, queue and transport options.
+
 Mailcoach acceptance is HTTP 200 or 204. Other statuses return `DeliveryError::Api` with the full body and a framework HTTP error source. The framework treats 4xx responses other than 408, 409 and 429 as permanent rejection. Other API failures and connection problems remain retryable according to its queue policy. Configuration and unsupported-metadata failures have no HTTP status and use that policy too. Correct those errors before queuing.
 
 There are no transport-level retries or idempotency guarantees. A timeout may mean the server accepted an email but did not answer; retrying can duplicate delivery. A returned `SentMessage` has no provider ID because the endpoint does not require one. Acceptance does not prove inbox delivery.
+
+## Send a test email
+
+The service provider registers `mailcoach-mailer:send-test` with the native console. Options are:
+
+- `--mailer`: named Mailcoach mailer; defaults to the application's default mailer.
+- `--from`: sender address; defaults to `mail.from`.
+- `--to`: recipient address; prompts when omitted, using the sender address as the default answer.
+
+The command validates the selected driver's configuration, sends a short HTML and text email through the ordinary mail API, and confirms acceptance only after the send succeeds. Missing mailers, other drivers and delivery failures return a failing exit status.
