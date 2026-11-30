@@ -13,7 +13,7 @@ cargo test --locked --doc --all-features
 cargo doc --locked --no-deps --all-features
 ```
 
-This private crate has a private Git-only dependency and `publish = false`. Cargo's registry packaging check cannot resolve that dependency; registry packaging and publication are not part of CI.
+This crate has an unpublished Git-only dependency and `publish = false`. Cargo's registry packaging check cannot resolve that dependency; registry packaging and publication are not part of CI.
 
 Set `RUSTDOCFLAGS` to `-D warnings` when running the documentation commands. In POSIX shells, prefix each command with `RUSTDOCFLAGS='-D warnings'`. In PowerShell, first run `$env:RUSTDOCFLAGS = '-D warnings'`.
 

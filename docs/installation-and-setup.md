@@ -27,7 +27,7 @@ let app = Application::configure()
 # assert_eq!(app.config().mail.default, "log");
 ```
 
-The provider uses `spatie-laravel-package-tools`, pinned to a reviewed private Git revision. The importing application needs Git access to that repository. CI reads `SPATIE_GITHUB_TOKEN` for private dependency authentication. Nothing is published to crates.io.
+The provider uses `spatie-laravel-package-tools`, pinned to a reviewed Git revision. Both repositories are public; no token is required to fetch them. CI optionally uses `SPATIE_GITHUB_TOKEN` when set. Nothing is published to crates.io.
 
 Environment defaults are read through the framework's `Env`:
 

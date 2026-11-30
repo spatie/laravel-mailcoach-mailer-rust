@@ -3,7 +3,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-mailcoach-mailer-rust/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-mailcoach-mailer-rust/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/spatie/laravel-mailcoach-mailer-rust/blob/main/LICENSE.md)
 
-This private package adds a Mailcoach HTTP transport to `laravel-rust =0.1.0`. It is not published to crates.io. Keep this repository and its documentation private.
+This package adds a Mailcoach HTTP transport to `laravel-rust =0.1.0`. It is not published to crates.io.
 
 ## Support us
 
