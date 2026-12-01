@@ -7,6 +7,7 @@ use crate::{Mailcoach, MailcoachTransport, commands::SendTestMail};
 ///
 /// The provider does not select the default mailer. Configure a named mailer
 /// using the [`Mailcoach`] section, or supply settings for each named mailer.
+#[must_use]
 pub fn service_provider() -> impl ServiceProvider {
     Package::new("mailcoach-mailer")
         .config(|config, env| {

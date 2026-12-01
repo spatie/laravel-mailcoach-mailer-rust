@@ -9,7 +9,7 @@ mod provider;
 mod transport;
 
 pub use config::Mailcoach;
-pub use error::{ConfigError, DeliveryError};
+pub use error::{ConfigError, DeliveryError, InvalidMailer};
 pub use options::Options;
 pub use provider::{register, service_provider};
 pub use transport::MailcoachTransport;

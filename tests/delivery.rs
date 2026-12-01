@@ -67,7 +67,7 @@ fn app(settings: Mailcoach) -> Application {
         .with_config(move |config, _| {
             config.mail.default = "mailcoach".into();
             config.mail.from = ("sender@example.test", "Blog Sender").into();
-            config.mail.add_mailer("mailcoach", settings.clone());
+            config.mail.add_mailer("mailcoach", settings);
         })
         .with_providers(|providers| {
             providers.add(service_provider());
@@ -102,15 +102,13 @@ async fn framework_send_delivers_the_exact_transactional_http_payload() {
             "logo",
             Attachment::from_bytes(b"PNG".to_vec(), "logo.png").content_type("image/png"),
         )
-        .with(Options {
-            mail_name: Some("link-approved".into()),
-            replacements: BTreeMap::from([(
-                "post".into(),
-                json!({"id": 42, "labels": ["Rust", "Mail"]}),
-            )]),
-            mailer: Some("transactional".into()),
-            fake: true,
-        });
+        .with(
+            Options::new("link-approved")
+                .replacement("post", "replaced")
+                .replacement("post", json!({"id": 42, "labels": ["Rust", "Mail"]}))
+                .mailer("transactional")
+                .fake(true),
+        );
     let sent = app
         .scope(async || {
             mail::mailer("mailcoach")
@@ -227,7 +225,7 @@ async fn named_mailers_keep_separate_credentials_and_send_a_native_mailable() {
             );
             config.mail.add_mailer(
                 "second",
-                Mailcoach::new("", "second-token").api_base_url(second.clone()),
+                Mailcoach::new("", "second-token").api_base_url(second),
             );
         })
         .with_providers(|providers| {
@@ -487,6 +485,10 @@ fn configuration_errors_are_typed_and_tokens_are_redacted() {
     assert!(matches!(
         MailcoachTransport::new(Mailcoach::new("mail.example.test", " ")),
         Err(ConfigError::MissingToken)
+    ));
+    assert!(matches!(
+        MailcoachTransport::new(Mailcoach::new("mail.example.test", "bad\r\ntoken")),
+        Err(ConfigError::InvalidToken)
     ));
     assert!(matches!(
         MailcoachTransport::new(

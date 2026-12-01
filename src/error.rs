@@ -1,11 +1,14 @@
 use laravel::http::client;
 
 /// Invalid Mailcoach transport settings.
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ConfigError {
     /// An API token is required.
     #[error("the Mailcoach mailer needs a nonempty API token")]
     MissingToken,
+    /// The API token cannot be sent in an HTTP header.
+    #[error("the Mailcoach API token contains invalid header characters")]
+    InvalidToken,
     /// A domain or absolute HTTP(S) base URL is required.
     #[error(
         "the Mailcoach mailer needs a domain or an absolute HTTP(S) API base URL without credentials, query, or fragment"
@@ -14,6 +17,14 @@ pub enum ConfigError {
     /// A timeout must be positive.
     #[error("the Mailcoach mailer timeout must be greater than zero")]
     InvalidTimeout,
+}
+
+/// The test-mail command cannot use the selected mailer.
+#[derive(Debug, thiserror::Error)]
+#[error("Mailer `{name}` must be configured with the mailcoach driver")]
+pub struct InvalidMailer {
+    /// The missing or non-Mailcoach mailer selected by the command.
+    pub name: String,
 }
 
 /// A message or API response the Mailcoach transport cannot accept.

@@ -3,6 +3,8 @@ use laravel::{
     mail::{self, Message},
 };
 
+use crate::InvalidMailer;
+
 /// Send a test email through a configured Mailcoach mailer.
 #[derive(Debug, clap::Parser)]
 #[command(name = "mailcoach-mailer:send-test")]
@@ -23,17 +25,15 @@ impl SendTestMail {
     async fn handle(self, console: &mut Console) -> laravel::Result<()> {
         let config = laravel::config();
         let name = self.mailer.as_deref().unwrap_or(&config.mail.default);
-        if !config
+        if config
             .mail
             .mailers
             .get(name)
-            .is_some_and(|mailer| mailer.driver() == "mailcoach")
+            .is_none_or(|mailer| mailer.driver() != "mailcoach")
         {
             return Err(laravel::Error::new(
                 500,
-                std::io::Error::other(format!(
-                    "Mailer `{name}` must be configured with the mailcoach driver"
-                )),
+                InvalidMailer { name: name.into() },
             ));
         }
         let to = match self.to {
