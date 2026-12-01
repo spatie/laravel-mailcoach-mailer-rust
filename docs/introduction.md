@@ -5,6 +5,6 @@ weight: 1
 
 Send transactional email through the framework's native mail API. This package registers a `mailcoach` transport, leaving message rendering, address validation and queuing with the framework.
 
-Install from Git or a local checkout. The crate is marked `publish = false` and is not published to crates.io.
+Install [`spatie-laravel-mailcoach-mailer` 0.1.0 from crates.io](https://crates.io/crates/spatie-laravel-mailcoach-mailer).
 
 Continue with [installation](installation-and-setup.md) and [usage](usage.md).

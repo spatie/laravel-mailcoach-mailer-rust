@@ -3,11 +3,11 @@ title: Installation
 weight: 3
 ---
 
-Requires Rust 1.99 or newer and `laravel-rust =0.1.0`. Use a local path dependency:
+Requires Rust 1.99 or newer and `laravel-rust =0.1.0`. Install version 0.1.0 from crates.io:
 
 ```toml
 [dependencies]
-spatie-laravel-mailcoach-mailer = { path = "../laravel-mailcoach-mailer-rust" }
+spatie-laravel-mailcoach-mailer = "0.1.0"
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
 ```
 
@@ -27,7 +27,7 @@ let app = Application::configure()
 # assert_eq!(app.config().mail.default, "log");
 ```
 
-The provider uses `spatie-laravel-package-tools`, pinned to a reviewed Git revision. Both repositories are public; no token is required to fetch them. CI optionally uses `SPATIE_GITHUB_TOKEN` when set. Nothing is published to crates.io.
+The provider uses `spatie-laravel-package-tools` 0.1.0 from crates.io. No GitHub token is required to install either crate.
 
 Environment defaults are read through the framework's `Env`:
 
