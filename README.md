@@ -18,6 +18,8 @@ let app = Application::configure()
 
 Set `MAILCOACH_DOMAIN` and `MAILCOACH_TOKEN` for your Mailcoach installation before sending mail.
 
+Register the provider in your application's `src/app.rs`; adding the Cargo dependency alone does not register the driver or test-mail command. Package config runs before application config. Driver construction stays lazy until the named mailer's first send, so boot needs no Mailcoach credentials. Application `with_services` driver registrations and `with_commands` commands take precedence over package defaults.
+
 ## Support us
 
 [<img src="https://spatie.be/github-ad-image/laravel-mailcoach-mailer-rust.jpg" width="419px" />](https://spatie.be/github-ad-click/laravel-mailcoach-mailer-rust)

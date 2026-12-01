@@ -2,7 +2,12 @@
 
 All notable changes to `spatie-laravel-mailcoach-mailer` will be documented in this file.
 
-## Unreleased
+## 0.1.1 - 2026-12-01
+
+- Preserve native testing mode, generated encryption keys and in-memory defaults when setting fixture environment variables.
+- Verify application overrides of the package's test-mail command and document lazy drivers, callback precedence and application-owned customization in the README and v1 guides. Production APIs and behavior are unchanged.
+
+## 0.1.0
 
 - Add fluent saved-mail options with replacement, sending-mailer and fake setters.
 - Return typed test-command configuration errors and reject invalid token header characters before delivery.
