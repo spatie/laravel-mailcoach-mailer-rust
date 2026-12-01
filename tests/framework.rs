@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use laravel::{
     Application,
-    config::Env,
+    console::{Console, clap},
     http::client,
     mail::{self, Mailable, Message},
     notification::{self, ReceivesMail},
@@ -16,14 +16,14 @@ use spatie_mailcoach_mailer::{Mailcoach, Options, service_provider};
 fn application() -> Application {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .replace_env(Env::from_iter([
+        .with_envs([
             ("MAILCOACH_DOMAIN", "mailcoach.example.test"),
             ("MAILCOACH_TOKEN", "environment-token"),
             ("MAILCOACH_API_TOKEN", "sdk-only-token"),
             ("MAILCOACH_API_ENDPOINT", "http://127.0.0.1:9/sdk-api"),
             ("MAILCOACH_API_BASE_URL", "http://127.0.0.1:9/prefix/"),
             ("MAILCOACH_TIMEOUT", "3"),
-        ]))
+        ])
         .with_providers(|providers| {
             providers.add(service_provider());
         })
@@ -59,7 +59,7 @@ async fn provider_uses_mailer_environment_not_sdk_credentials_without_selecting_
 async fn application_config_overrides_provider_defaults() {
     let app = Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .replace_env(Env::from_iter([("MAILCOACH_TOKEN", "wrong-token")]))
+        .with_env("MAILCOACH_TOKEN", "wrong-token")
         .with_providers(|providers| {
             providers.add(service_provider());
         })
@@ -136,6 +136,39 @@ async fn test_command_rejects_missing_and_non_mailcoach_mailers(app: Application
     http.assert_nothing_sent();
 }
 
+#[derive(Debug, clap::Parser)]
+#[command(name = "mailcoach-mailer:send-test")]
+struct HostSendTest;
+
+#[laravel::console::command]
+impl HostSendTest {
+    #[expect(
+        clippy::unused_async,
+        reason = "The command macro requires async handlers"
+    )]
+    async fn handle(self, console: &mut Console) {
+        console.line("Application-owned test command");
+    }
+}
+
+#[laravel::test]
+async fn application_command_replaces_the_package_command() {
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_commands(|commands, _| {
+            commands.add::<HostSendTest>();
+        })
+        .with_providers(|providers| {
+            providers.add(service_provider());
+        })
+        .create();
+
+    app.command("mailcoach-mailer:send-test")
+        .await
+        .assert_successful()
+        .assert_output_contains("Application-owned test command");
+}
+
 struct Approved {
     post_id: u64,
 }
@@ -185,7 +218,6 @@ impl Approval {
 fn notifications_application() -> Application {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .replace_env(Env::default())
         .with_providers(|providers| {
             providers.add(service_provider());
         })
@@ -221,15 +253,21 @@ async fn env_timeout_and_missing_credentials_fail_before_http_submission() {
         (
             vec![
                 ("MAILCOACH_DOMAIN", "example.test"),
+                ("MAILCOACH_TOKEN", ""),
                 ("MAILCOACH_API_TOKEN", "sdk-only-token"),
                 ("MAILCOACH_API_ENDPOINT", "http://127.0.0.1:9/sdk-api"),
+                ("MAILCOACH_API_BASE_URL", ""),
+                ("MAILCOACH_TIMEOUT", "10"),
             ],
             "nonempty API token",
         ),
         (
             vec![
                 ("MAILCOACH_TOKEN", "local-token"),
+                ("MAILCOACH_DOMAIN", ""),
                 ("MAILCOACH_API_ENDPOINT", "http://127.0.0.1:9/sdk-api"),
+                ("MAILCOACH_API_BASE_URL", ""),
+                ("MAILCOACH_TIMEOUT", "10"),
             ],
             "needs a domain",
         ),
@@ -244,7 +282,7 @@ async fn env_timeout_and_missing_credentials_fail_before_http_submission() {
     ] {
         let app = Application::configure()
             .for_testing(env!("CARGO_MANIFEST_DIR"))
-            .replace_env(Env::from_iter(vars))
+            .with_envs(vars)
             .with_providers(|providers| {
                 providers.add(service_provider());
             })
