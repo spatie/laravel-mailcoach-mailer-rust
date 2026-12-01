@@ -23,6 +23,8 @@ laravel = { package = "laravel-rust", version = "=0.1.0", default-features = fal
 
 ## Usage
 
+1. Register the provider and choose a named mailer.
+
 ```rust
 use laravel::Application;
 use spatie_mailcoach_mailer::{Mailcoach, service_provider};
@@ -38,20 +40,32 @@ let app = Application::configure()
     .create();
 ```
 
-The provider reads `MAILCOACH_DOMAIN`, `MAILCOACH_TOKEN`, optional `MAILCOACH_API_BASE_URL`, and `MAILCOACH_TIMEOUT` (seconds, default 10). It never reads the SDK's `MAILCOACH_API_TOKEN` or `MAILCOACH_API_ENDPOINT`. Application configuration runs after provider defaults. Use `config.set(Mailcoach::new(domain, token))` to replace the typed section, or supply independent settings to each named mailer. Installing the provider alone does not choose a default or create a named mailer.
+- Set `MAILCOACH_DOMAIN` and `MAILCOACH_TOKEN` for the transactional mailer.
+- Optionally set `MAILCOACH_API_BASE_URL` and `MAILCOACH_TIMEOUT` (seconds, default 10).
+- The provider never reads the SDK's `MAILCOACH_API_TOKEN` or `MAILCOACH_API_ENDPOINT`.
+- Application configuration runs after provider defaults. Use `config.set(Mailcoach::new(domain, token))` to replace them, or pass independent settings to each named mailer.
+- Installing the provider alone does not choose a default or create a named mailer.
 
-Send using the framework's ordinary mail API inside a request or application scope:
+2. Send through the framework's ordinary mail API inside a request or application scope. This example uses the mail fake locally.
 
-```rust,no_run
+```rust
 use laravel::mail::{self, Message};
-# async fn send() -> laravel::Result<()> {
+# tokio::runtime::Runtime::new().unwrap().block_on(async {
+# let app = laravel::Application::configure()
+#     .for_testing(env!("CARGO_MANIFEST_DIR"))
+#     .replace_env(laravel::config::Env::default()).create();
+# app.scope(async || {
+let sent = mail::fake();
 mail::to(("reader@example.test", "Reader"))
     .send(Message::new()
         .subject("Your link was approved")
         .html("<p>Thanks for sharing your link.</p>")
         .text("Thanks for sharing your link."))
     .await?;
-# Ok(()) }
+sent.assert_sent_times::<Message>(1);
+# Ok::<(), laravel::Error>(())
+# }).await.unwrap();
+# });
 ```
 
 The transport sends `POST /api/transactional-mails/send` with bearer authentication. It supports sender, To/Cc/Bcc/reply-to addresses, HTML and text, native attachments and inline images, saved transactional mail names, replacements, sending-mailer selection, and Mailcoach's fake flag. It does not depend on the Mailcoach SDK.

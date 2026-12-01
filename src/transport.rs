@@ -27,22 +27,22 @@ impl MailcoachTransport {
         if settings.token.trim().is_empty() {
             return Err(ConfigError::MissingToken);
         }
+        client::reqwest::header::HeaderValue::from_str(&format!("Bearer {}", settings.token))
+            .map_err(|_| ConfigError::InvalidToken)?;
         if settings.timeout.is_zero() {
             return Err(ConfigError::InvalidTimeout);
         }
-        let base = match settings
+        let base = if let Some(url) = settings
             .api_base_url
             .as_deref()
             .filter(|url| !url.is_empty())
         {
-            Some(url) => url.to_owned(),
-            None => {
-                if settings.domain.is_empty() || settings.domain.contains(['/', '?', '#', '@', ':'])
-                {
-                    return Err(ConfigError::InvalidEndpoint);
-                }
-                format!("https://{}", settings.domain)
+            url.to_owned()
+        } else {
+            if settings.domain.is_empty() || settings.domain.contains(['/', '?', '#', '@', ':']) {
+                return Err(ConfigError::InvalidEndpoint);
             }
+            format!("https://{}", settings.domain)
         };
         let url = url::Url::parse(&base).map_err(|_| ConfigError::InvalidEndpoint)?;
         if !matches!(url.scheme(), "http" | "https")

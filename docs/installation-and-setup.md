@@ -42,6 +42,8 @@ The provider stores these in the typed `Mailcoach` config section. Application c
 
 `domain` is a hostname without a scheme or path. It uses HTTPS. To route through a trusted internal proxy or a local fake, call `.api_base_url("http://mailcoach-service:8080/prefix/")`. The request appends `/api/transactional-mails/send`, preserving the prefix. An empty override falls back to the domain. The override must be an absolute HTTP(S) URL without user credentials, query or fragment.
 
-The token must not be empty. Configuration errors occur on the named mailer's first send, or immediately when constructing `MailcoachTransport::new(settings)` explicitly. Tokens are redacted in Debug output. API response bodies may contain personal data; treat delivery errors accordingly.
+- Tokens must be nonempty and contain only valid HTTP header characters.
+- Configuration errors occur on the named mailer's first send, or immediately when constructing `MailcoachTransport::new(settings)` explicitly. Match `ConfigError` variants instead of parsing error text.
+- Debug output redacts tokens. API response bodies may contain personal data; treat delivery errors accordingly.
 
 The request timeout defaults to ten seconds and can be changed with `.timeout(Duration::from_secs(30))`. Zero is rejected. No SDK, database, worker or external service is needed for the local transport tests.

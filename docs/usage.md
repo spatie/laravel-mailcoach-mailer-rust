@@ -26,25 +26,25 @@ Pass it to `mail::to(recipient).send(message).await?` inside an application cont
 Attach one typed `Options` value with `Message::with`. Replacements accept arbitrary JSON values. The framework serializes these options with queued messages.
 
 ```rust
-use std::collections::BTreeMap;
 use laravel::mail::Message;
 use serde_json::json;
 use spatie_mailcoach_mailer::Options;
 
-let message = Message::new().with(Options {
-    mail_name: Some("link-approved".into()),
-    replacements: BTreeMap::from([
-        ("first_name".into(), json!("Freek")),
-        ("link".into(), json!({"id": 42, "title": "A Rust article"})),
-    ]),
-    mailer: Some("transactional".into()),
-    ..Options::default()
-});
+let options = Options::new("link-approved")
+    .replacement("first_name", "Freek")
+    .replacement("link", json!({"id": 42, "title": "A Rust article"}))
+    .mailer("transactional");
+# assert_eq!(options.replacements["first_name"], "Freek");
+# assert!(!options.fake);
+let message = Message::new().with(options);
 ```
 
 The saved mail supplies its own content when no HTML or text is set. Generic message headers and tags are unsupported and return `DeliveryError::UnsupportedMetadata`. This includes custom tracking headers. `Options::mailer` chooses the Mailcoach-side sending mailer; it does not select the framework's named mailer.
 
-Set `fake: true` to ask Mailcoach to record a fake send. That still makes an HTTP request to the configured Mailcoach server. Local package tests instead use loopback HTTP servers and never contact a real mail provider.
+- Use `Options::default()` for metadata without a saved mail name.
+- Repeated `.replacement(name, value)` calls overwrite the earlier value for that name.
+- Use `.fake(true)` to ask Mailcoach to record a fake send. This still makes an HTTP request; it is not a local fake.
+- Use `mail::fake()` or the framework HTTP fake in tests. Neither needs a Mailcoach account.
 
 ## Notifications and custom mailables
 
@@ -57,10 +57,7 @@ use spatie_mailcoach_mailer::Options;
 struct Welcome;
 impl Mailable for Welcome {
     fn build(&self) -> laravel::Result<Message> {
-        Ok(Message::new().with(Options {
-            mail_name: Some("welcome".into()),
-            ..Options::default()
-        }))
+        Ok(Message::new().with(Options::new("welcome")))
     }
 }
 ```

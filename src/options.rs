@@ -20,6 +20,38 @@ pub struct Options {
     pub fake: bool,
 }
 
+impl Options {
+    /// Use a saved transactional email, keeping other options at their defaults.
+    #[must_use]
+    pub fn new(mail_name: impl Into<String>) -> Self {
+        Self {
+            mail_name: Some(mail_name.into()),
+            ..Self::default()
+        }
+    }
+
+    /// Set a replacement, overwriting any earlier value with the same name.
+    #[must_use]
+    pub fn replacement(mut self, name: impl Into<String>, value: impl Into<Value>) -> Self {
+        self.replacements.insert(name.into(), value.into());
+        self
+    }
+
+    /// Select Mailcoach's sending mailer, not the framework's named mailer.
+    #[must_use]
+    pub fn mailer(mut self, mailer: impl Into<String>) -> Self {
+        self.mailer = Some(mailer.into());
+        self
+    }
+
+    /// Ask Mailcoach to record a fake send. This still sends an HTTP request.
+    #[must_use]
+    pub fn fake(mut self, fake: bool) -> Self {
+        self.fake = fake;
+        self
+    }
+}
+
 impl TransportOption for Options {
     const NAME: &'static str = "mailcoach.options";
 }
