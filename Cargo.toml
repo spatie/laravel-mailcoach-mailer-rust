@@ -3,11 +3,11 @@ name = "spatie-laravel-mailcoach-mailer"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-publish = false
 authors = ["Freek Van der Herten <freek@spatie.be>"]
 description = "Send transactional email using Mailcoach"
 license = "MIT"
 repository = "https://github.com/spatie/laravel-mailcoach-mailer-rust"
+documentation = "https://docs.rs/spatie-laravel-mailcoach-mailer"
 readme = "README.md"
 keywords = ["spatie"]
 categories = ["email"]
@@ -18,7 +18,7 @@ name = "spatie_mailcoach_mailer"
 
 [dependencies]
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
-spatie-laravel-package-tools = { git = "https://github.com/spatie/laravel-package-tools-rust", rev = "f6bd3392e3376617a7835b898d9b4daeae54bf55" }
+spatie-laravel-package-tools = "0.1.0"
 base64 = "0.22"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
