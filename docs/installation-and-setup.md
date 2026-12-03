@@ -3,12 +3,12 @@ title: Installation
 weight: 3
 ---
 
-Requires Rust 1.99 or newer and `laravel-rust =0.1.0`. Install version 0.1.1 from crates.io:
+Requires Rust 1.99 or newer and `laravel-rust >=0.1.0, <1.0`. Install version 0.1.2 from crates.io:
 
 ```toml
 [dependencies]
-spatie-laravel-mailcoach-mailer = "0.1.1"
-laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
+spatie-laravel-mailcoach-mailer = "0.1.2"
+laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false }
 ```
 
 Register the native service provider, then configure a named mailer. Registration does not choose a default mailer; set `config.mail.default` separately when needed.
