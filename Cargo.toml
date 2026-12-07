@@ -1,6 +1,6 @@
 [package]
 name = "spatie-laravel-mailcoach-mailer"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 rust-version = "1.99"
 authors = ["Freek Van der Herten <freek@spatie.be>"]
@@ -19,9 +19,9 @@ name = "spatie_mailcoach_mailer"
 [dependencies]
 laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false }
 spatie-laravel-package-tools = ">=0.1.0, <1.0"
-base64 = "0.22"
+base64 = "0.23"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = "1.0.157"
 thiserror = "2"
 url = "2"
 
