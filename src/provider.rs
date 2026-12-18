@@ -9,7 +9,7 @@ use crate::{Mailcoach, MailcoachTransport, commands::SendTestMail};
 /// using the [`Mailcoach`] section, or supply settings for each named mailer.
 #[must_use]
 pub fn service_provider() -> impl ServiceProvider {
-    Package::new("mailcoach-mailer")
+    Package::<Mailcoach>::new("mailcoach-mailer")
         .config(|config, env| {
             config.set(Mailcoach::from_env(env));
         })
