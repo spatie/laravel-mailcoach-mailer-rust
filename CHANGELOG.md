@@ -2,6 +2,12 @@
 
 All notable changes to `spatie-laravel-mailcoach-mailer` will be documented in this file.
 
+## 0.1.4 - Unreleased
+
+- Require Package Tools >=0.1.10, <1.0 and Laravel Rust >=0.3.0, <1.0. Laravel Rust 0.1 and 0.2 are no longer supported.
+- Use `Package<Mailcoach>` internally so nested package providers have distinct identities. The public `impl ServiceProvider` return type is unchanged.
+- Test Laravel Rust 0.3, 0.4 and latest without older Package Tools pins.
+
 ## 0.1.3 - 2026-12-07
 
 - Update base64 to 0.23 and require serde_json 1.0.157 or newer to address RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
